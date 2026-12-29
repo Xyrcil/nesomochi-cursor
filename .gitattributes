@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+linux/fuwa-cursor text eol=lf
+windows/*.cmd text eol=crlf
+windows/README.txt text eol=crlf
+*.png binary
+*.icns binary
+*.ico binary
+*.gif binary

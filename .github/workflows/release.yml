@@ -1,0 +1,128 @@
+name: Release Draft
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0-beta.1). Leave empty to build artifacts without creating a draft release.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          bash -n macos/build.sh windows/build.sh linux/build.sh linux/install.sh
+          node --test tests/*.test.cjs
+          node scripts/create.mjs --site /tmp/nesomochi-site
+
+  build-macos:
+    runs-on: macos-15
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./macos/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: build/NesoMochiCursor-*-macOS-*.dmg
+          if-no-files-found: error
+
+  build-windows:
+    runs-on: windows-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows portable ZIP
+        shell: bash
+        run: bash windows/build.sh
+      - name: Build Windows non-admin Setup EXE
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem build\NesoMochiCursor-*-Windows-x64.zip | Select-Object -First 1
+          if (-not $zip) { throw "Portable ZIP not found" }
+          $stage = Join-Path $env:RUNNER_TEMP "win-stage"
+          Expand-Archive -Path $zip.FullName -DestinationPath $stage -Force
+          $src = Join-Path $stage "NesoMochiCursor"
+          $out = (Resolve-Path build).Path
+          $ver = if ($zip.Name -match '^NesoMochiCursor-(.+)-Windows-x64\.zip$') { $Matches[1] } else { '1.0.0-beta' }
+          iscc "/DSourceDir=$src" "/DOutputDir=$out" "/DAppVersion=$ver" windows\installer.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            build/NesoMochiCursor-*-Windows-x64.zip
+            build/NesoMochiCursor-*-Setup-x64.exe
+          if-no-files-found: error
+
+  build-linux:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++ pkg-config dpkg-dev \
+            libgtk-3-dev libgtk-layer-shell-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev libdbusmenu-gtk3-dev \
+            libjson-glib-dev libsdl2-dev libudev-dev \
+            libx11-dev libxi-dev libxext-dev libxfixes-dev
+      - run: ./linux/build.sh --deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: |
+            build/NesoMochiCursor-*-Linux-*.tar.gz
+            build/nesomochi-cursor_*.deb
+          if-no-files-found: error
+
+  draft-release:
+    runs-on: ubuntu-latest
+    needs: [build-macos, build-windows, build-linux]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate unified SHA256SUMS.txt
+        working-directory: dist
+        run: |
+          ls -lh
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: dist/*
+          if-no-files-found: error
+      - name: Create Draft Pre-release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --draft \
+              --prerelease \
+              --title "NesoMochi Cursor $TAG" \
+              --notes-file CHANGELOG.md
+          fi

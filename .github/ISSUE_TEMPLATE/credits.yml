@@ -1,0 +1,23 @@
+name: 署名与出处 / Credits
+description: 补充二创出处、纠正署名或提出移除请求。Suggest a credit, correction or removal.
+title: "[Credits] "
+body:
+  - type: input
+    id: work
+    attributes:
+      label: 角色与具体版本 / Character and version
+      description: 请指出角色、表情或作品的哪一部分。Identify the design, expression or part of the work.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 希望怎样修改 / Requested change
+      description: 可以是作者名、贡献内容、使用条件或移除请求。This can be a name, contribution, usage condition or removal request.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 作品链接 / Sources
+      description: 优先提供原作者发布页或保留署名的存档。请勿在此公开私信、证件或个人联系方式。Prefer the artist’s post or an archive with credits. Keep private messages, identification and contact details out of public issues.

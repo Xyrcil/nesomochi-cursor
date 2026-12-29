@@ -1,0 +1,32 @@
+name: 角色提案 / Character
+description: 介绍一个原创角色或建议一种改编。Suggest a companion or share your own design.
+title: "[Character] "
+body:
+  - type: input
+    id: character
+    attributes:
+      label: 角色名 / Character name
+      description: 如果有英文名，可以一起填写。Include an English name if available.
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: 轮廓和动作 / Silhouette and actions
+      description: 缩小以后还能认出哪些特征？想要哪些动作或可摘戴配饰？What should stand out at cursor size? Any gestures or removable accessories?
+    validations:
+      required: true
+  - type: textarea
+    id: attribution
+    attributes:
+      label: 作者、链接与使用范围 / Artist, source and permissions
+      description: 写下原创署名或原作链接。不确定使用范围可写未知。请勿上传没有公开权限的资料。Credit yourself or link the original. Unknown permissions are fine for a suggestion. Only attach material you can publish.
+  - type: dropdown
+    id: interest
+    attributes:
+      label: 我想参与 / I can help with
+      options:
+        - 提一个想法 / Suggesting an idea
+        - 角色设计或反馈 / Design or feedback
+        - 模型、动作或配饰 / Sculpting, animation or accessories
+        - 翻译或测试 / Translation or testing

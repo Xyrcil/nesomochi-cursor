@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<style>*{margin:0}html,body{overflow:hidden;background:transparent}canvas{display:block;width:100vw;height:100vh}canvas[hidden]{display:none}
+#positionEditor {
+  position: fixed; inset: 0; user-select: none; -webkit-user-select: none;
+  touch-action: none; cursor: crosshair; background: rgba(27, 47, 76, .13);
+  color: #203554; font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --panel: #fcfdff; --hint: #51617f; --muted: #eaf0fa; --accent: #315bc9;
+}
+#positionEditor.dark {
+  color: #f5f7fe; --panel: #222d43; --hint: #c7d4f0; --muted: #384865; --accent: #4567c9;
+}
+#positionEditor:focus { outline: none }
+#positionBar {
+  display: flex; position: absolute; align-items: center; gap: 9px; cursor: default;
+  box-sizing: border-box; width: max-content; max-width: calc(100% - 20px); left: 50%; transform: translateX(-50%);
+  top: clamp(14px, 6vh, 68px); padding: 12px 14px 12px 20px; border-radius: 20px;
+  background: var(--panel); box-shadow: 0 12px 52px #12294d40, 0 1px 6px #13234032;
+}
+#positionBar.below { top: auto; bottom: clamp(14px, 8vh, 92px) }
+#positionBar strong { font-size: 15px }
+#positionBar small { display: block; margin-top: 4px; font-size: 12px; color: var(--hint) }
+#positionBar output { font: 12px ui-monospace, monospace; color: var(--hint); margin: 0 6px; min-width: 10ch; text-align: center }
+#positionBar button {
+  flex: none; font: inherit; font-weight: 600; color: inherit; background: var(--muted);
+  padding: 10px 15px; border-radius: 12px; border: none; cursor: pointer;
+}
+#positionBar button:last-child { color: white; background: var(--accent) }
+#positionBar button:hover { filter: brightness(.94) }
+#positionBar button:focus-visible, #positionToken:focus-visible { outline: 3px solid #67c0ff; outline-offset: 3px }
+#positionToken {
+  box-sizing: border-box; position: absolute; display: grid; place-items: center; cursor: grab;
+  translate: -50% -50%; background: #b9dcff29; border: 2px solid #fff; border-radius: 24%;
+  box-shadow: 0 0 0 1px #2252b6aa, 0 4px 16px #17346124, inset 0 0 0 1px #23458055;
+}
+#positionToken canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none }
+#positionGhost {
+  box-sizing: border-box; position: absolute; display: grid; place-items: center;
+  translate: -50% -50%; width: 64px; height: 34px; border-radius: 12px;
+  border: 1px dashed var(--hint); background: var(--panel); color: var(--hint);
+  font-size: 11px; font-weight: 500; opacity: .64; pointer-events: none;
+}
+#positionGhost[hidden] { display: none }
+#positionGhost.overlap {
+  width: var(--ring); height: var(--ring); border-radius: 50%; background: transparent; color: transparent;
+}
+#positionEditor.dragging, #positionEditor.dragging #positionToken { cursor: grabbing }
+#positionEditor.dragging #positionToken { background: #fff3; box-shadow: 0 0 0 2px #3579ee }
+@media (max-width: 620px) {
+  #positionBar { padding: 10px; gap: 6px }
+  #positionBar small, #positionBar output { display: none }
+  #positionBar button { padding: 8px 10px }
+}
+</style>
+<canvas></canvas>
+<section id="positionEditor" role="dialog" aria-modal="true" aria-labelledby="positionTitle" aria-describedby="positionTip" tabindex="-1" hidden>
+  <div id="positionGhost" aria-hidden="true" hidden></div>
+  <div id="positionToken" role="group" aria-labelledby="positionTitle" tabindex="0"></div>
+  <div id="positionBar">
+    <div><strong id="positionTitle"></strong><small id="positionTip"></small></div>
+    <output id="positionValue" aria-live="off"></output>
+    <button id="positionCancel"></button><button id="positionSave"></button>
+  </div>
+</section>
+<script src="character.js"></script><script src="assets/motion.js"></script>
+<script src="assets/settings.js"></script><script src="assets/gamepad.js"></script><script src="assets/keyboard.js"></script>
+<script src="assets/follower.js"></script><script src="assets/companions.js"></script><script src="assets/plush.js"></script><script src="assets/paint.js"></script>
+<script src="overlay.js"></script>
+</html>

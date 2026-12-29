@@ -1,0 +1,4 @@
+interface:
+  display_name: "NesoMochi Cursor · 麻薯趴趴指针"
+  short_description: "用立绘或描述制作带可拆配饰的趴趴 3D 指针，生成中英双语试玩页"
+  default_prompt: "请用 $nesomochi 把我提供的角色做成趴姿 3D 人偶指针，保留独特的发型和配饰，生成中英双语离线试玩页，并核对八向转身、抓握和翻滚。"

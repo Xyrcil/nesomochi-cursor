@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8f3ff">
+<title>NesoMochi Cursor · 麻薯趴趴指针</title>
+<meta name="description" content="选个趴趴人偶跟着鼠标翻滚，或和伙伴们开火车。按下键盘或拨动摇杆，看人偶跟着动。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44'%3E%3Cpath fill='%23356bf4' d='M1 26C1 15 13 8 24 14Q29 16 33 24Q36 28 41 23Q35 21 36 14Q42 12 45 17Q48 12 52 13Q53 22 46 24Q43 39 26 40C14 42 2 38 1 26Z'/%3E%3Cpath fill='white' d='M5 31Q11 28 18 33T37 34C28 41 10 40 5 31'/%3E%3Ccircle cx='13' cy='23' r='2.8' fill='white'/%3E%3Cpath fill='%23f8b83a' d='M26 0Q27 8 34 9Q27 10 26 18Q25 10 18 9Q25 8 26 0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/play.css">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="adjust" viewBox="0 0 24 24"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.65"/><circle cx="9.5" cy="17" r="2.65"/></symbol>
+    <symbol id="gameIcon" viewBox="0 0 24 24"><path d="M7 6h10c2 0 3 1.9 3.8 5l1 5.4c.6 3.6-2.1 4.7-4 2.5L15 16H9l-2.7 2.9c-2.1 2.2-4.7 1-4.1-2.5l1-5.4C4 7.9 5 6 7 6Z"/><path d="M6.1 11h4M8 9v4m7-1.1h.2m2.2-2.2h.2"/></symbol>
+    <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 .9 6.5"/></symbol>
+    <symbol id="keyIcon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"/></symbol>
+    <symbol id="anchorIcon" viewBox="0 0 24 24"><path d="m6 6-2 7m2-7 8 .4m-8-.4 12 12"/></symbol>
+    <symbol id="cursor" viewBox="0 0 24 24"><path d="m4 3 5 17 3-7 8-3z"/><path d="m13 14 6 6"/></symbol>
+    <symbol id="bone" viewBox="0 0 24 24"><path d="M7 14 14 7a3.3 3.3 0 1 1 5.7-2.7A3.3 3.3 0 1 1 17 10l-7 7a3.3 3.3 0 1 1-5.7 2.7A3.3 3.3 0 1 1 7 14Z"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M8 4 5 9M15 4l-3 5m9-4-3 4M11 13v4l3-2z"/></symbol>
+    <symbol id="guideIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.6 2.6 0 0 1 5.2 0c0 2.2-2.6 2.3-2.6 4M12 16.4v.2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="orbit" viewBox="0 0 24 24"><path d="M17 6.5Q15 5 12 5a7 7 0 1 0 7 8M18.5 3v5h-5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.5A9.1 9.1 0 0 1 9.5 3.2a9 9 0 1 0 11.2 11.3Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3.7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="step" viewBox="0 0 24 24"><path d="M5 6v12l9-6zM18 6v12"/></symbol>
+    <symbol id="shut" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="trainIcon" viewBox="0 0 24 24"><path d="M6 16V6h7v10M4 6h11m-2 4h6l1.5 6H3.5M17 10V7m-1 0h2M9 9v2"/><circle cx="7.5" cy="18" r="2.2"/><circle cx="16.5" cy="18" r="2.2"/></symbol>
+    <symbol id="size" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m5-3h6m-3-3v6"/></symbol>
+    <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+    <symbol id="spark" viewBox="0 0 32 32"><path d="M16 0Q18 14 32 16Q18 18 16 32Q14 18 0 16Q14 14 16 0Z"/></symbol>
+  </defs>
+</svg>
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 52 44" aria-hidden="true">
+      <path fill="#356bf4" d="M1 26C1 15 13 8 24 14Q29 16 33 24Q36 28 41 23Q35 21 36 14Q42 12 45 17Q48 12 52 13Q53 22 46 24Q43 39 26 40C14 42 2 38 1 26Z"/>
+      <path fill="white" d="M5 31Q11 28 18 33T37 34C28 41 10 40 5 31"/><circle cx="12.5" cy="23.5" r="2.3" fill="white"/>
+      <path d="M15 9 Q13 4 10 6M20 8 Q21 1 25 3" fill="none" stroke="#356bf4" stroke-width="3" stroke-linecap="round"/>
+      <use href="#spark" x="28" y="1" width="11" height="11" fill="#f8b83a"/>
+    </svg>
+    <h1>NesoMochi<span>Cursor</span></h1>
+  </div>
+  <nav aria-label="切换模式">
+    <button id="live" aria-pressed="true"><svg><use href="#cursor"/></svg>指针试玩</button>
+    <button id="studio" aria-pressed="false"><svg><use href="#film"/></svg>动作拆解</button>
+    <button id="game" aria-pressed="false"><svg><use href="#gameIcon"/></svg>外设互动</button>
+  </nav>
+  <div class="tools">
+    <label class="language" title="界面语言">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <span id="localeLabel" aria-hidden="true">中</span>
+      <select id="language" aria-label="界面语言"><option value="auto">跟随系统</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="en" lang="en">English</option></select>
+    </label>
+    <button id="help" class="round" title="动作与手势" aria-label="动作与手势" aria-haspopup="dialog" aria-controls="guide"><svg><use href="#guideIcon"/></svg></button>
+    <button id="theme" class="round" aria-label="切换深色背景" aria-pressed="false" title="切换深浅背景"><svg><use href="#moon"/></svg></button>
+    <button id="keyPrivacy" hidden type="button" title="关闭实际键位显示" aria-label="关闭实际键位显示"><svg><use href="#keyIcon"/></svg><span>隐藏键位</span></button>
+    <button id="settingsButton" class="text" aria-label="人偶设置" title="人偶设置" aria-haspopup="dialog" aria-controls="preferences"><svg><use href="#adjust"/></svg><span>设置</span></button>
+  </div>
+</header>
+<main>
+  <div id="characters" aria-label="选择角色" role="group"></div>
+  <section class="stage" aria-label="人偶互动区">
+    <div class="sky" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i>
+      <svg><use href="#spark"/></svg><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg>
+    </div>
+    <canvas id="world" tabindex="0" aria-label="移动鼠标或手指让人偶跟随，按住拖动让人偶用双手抓握。按字母键一起敲键，按空格欢呼。更多快捷键见动作与手势。"></canvas>
+    <button id="desktopState" type="button" hidden aria-pressed="false"><i aria-hidden="true"></i><span>桌面跟随中</span></button>
+    <div id="failure" role="alert" hidden>
+      <h2>无法显示 3D 人偶</h2>
+      <p></p>
+      <button id="retry">重新加载</button>
+    </div>
+    <div class="turns" hidden>
+      <div id="compass" role="group" aria-label="观察方向"></div>
+      <button id="all" aria-pressed="false">八向同帧</button>
+      <span id="orbitHelp" hidden>拖动旋转 · 上下俯仰</span>
+    </div>
+    <div id="detectedPad" hidden><svg><use href="#gameIcon"/></svg><span>手柄已唤醒 · 按 Esc 返回</span></div>
+    <div id="intro" hidden><svg><use href="#mouse"/></svg><span></span></div>
+    <div id="legend" hidden><span>躯干</span><span>手臂</span><span>双腿</span><span>头发</span><span>尾巴</span></div>
+  </section>
+  <section class="console" aria-label="动作控制台">
+    <div class="row">
+      <div class="readout"><strong id="status"></strong><span id="cue"></span></div>
+      <div class="transport" hidden>
+        <button id="back" aria-label="上一帧" title="上一帧"><svg><use href="#step"/></svg></button>
+        <button id="go" aria-label="暂停" title="播放或暂停"><svg><use href="#pause"/></svg></button>
+        <button id="next" aria-label="下一帧" title="下一帧"><svg><use href="#step"/></svg></button>
+        <input type="range" id="scrub" aria-label="动作时间" min="0" step=".001" value="0">
+        <output id="clock" for="scrub"><span></span><span></span> s</output>
+        <button id="speed" title="切换播放速度">1×</button>
+      </div>
+      <div class="settings">
+        <button class="text" id="trainButton" aria-label="开火车" aria-haspopup="dialog" title="编排跟随队伍" aria-controls="preferences"><svg><use href="#trainIcon"/></svg><span>开火车</span></button>
+        <label class="size" title="跟随时的人偶尺寸"><svg><use href="#size"/></svg>
+          <input type="range" id="sizeInput" aria-label="跟随尺寸，单位像素" min="44" max="240" value="144" step="1">
+          <output id="px" for="sizeInput">144 px</output>
+        </label>
+        <button class="text" id="skeleton" aria-label="骨骼" aria-pressed="false" title="显示或隐藏骨骼"><svg><use href="#bone"/></svg>骨骼<i></i></button>
+        <div id="quickWardrobe" hidden>
+          <button id="outfitButton" class="text" aria-label="调整配饰" title="调整配饰" aria-expanded="false" aria-controls="outfitPanel">
+            <svg viewBox="0 0 24 24"><path d="M9.2 6a2.8 2.8 0 1 1 4.3 2.4c-1 .6-1.5 1-1.5 2.5M12 11l9.3 6.1a1.1 1.1 0 0 1-.6 2H3.3a1.1 1.1 0 0 1-.6-2Z"/></svg><span>配饰</span>
+          </button>
+          <div id="outfitPanel" role="group" aria-labelledby="outfitTitle" hidden><strong id="outfitTitle"></strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="dock">
+      <button id="prevActions" aria-label="向左浏览动作" aria-controls="strip" hidden><svg><use href="#arrow"/></svg></button>
+      <div id="strip" role="group" aria-label="选择预览动作"></div>
+      <button id="moreActions" aria-label="向右浏览动作" aria-controls="strip" hidden><svg><use href="#arrow"/></svg></button>
+    </div>
+  </section>
+  <section id="controllerBar" aria-label="设备互动" hidden>
+    <div class="gameInfo">
+      <div id="deviceTabs" class="optionSet" role="group" aria-label="选择设备">
+        <button type="button" data-device="pad" aria-pressed="true"><svg><use href="#gameIcon"/></svg>手柄</button>
+        <button type="button" data-device="keyboard" aria-pressed="false"><svg><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"/></svg>键盘</button>
+      </div>
+      <strong id="padConnection" role="status">模拟手柄</strong>
+      <span id="padHint">连接手柄后按任意键，或试试下方按键</span>
+      <button id="positionDevice" type="button" title="调整出现位置" aria-label="调整出现位置" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>定位</span></button>
+      <button id="previewPosition" type="button" hidden aria-pressed="false">预览位置</button>
+      <button id="centerPad" type="button" title="重置视角" aria-label="重置视角"><svg><use href="#resetIcon"/></svg><span>重置视角</span></button>
+    </div>
+    <div class="padDeck" id="padDeck">
+      <div class="padPair" id="leftTriggers"></div>
+      <div class="thumb" data-stick="0" aria-label="左摇杆，使用 W A S D" title="左摇杆 · W A S D"><i></i><span>WASD</span></div>
+      <div class="padCross" id="hatKeys"></div>
+      <div class="padMiddle" id="menuKeys"></div>
+      <div class="thumb" data-stick="2" aria-label="右摇杆，使用 I J K L" title="右摇杆 · I J K L"><i></i><span>IJKL</span></div>
+      <div class="padCross" id="faceKeys"></div>
+      <div class="padPair" id="rightTriggers"></div>
+    </div>
+    <div id="keyboardDeck" role="group" aria-label="屏幕键盘" hidden></div>
+  </section>
+</main>
+<dialog id="preferences" aria-labelledby="prefTitle">
+ <div class="prefTitle">
+  <h2 id="prefTitle">人偶设置</h2>
+  <span id="saveState" role="status"></span>
+  <button class="round" id="dismiss" autofocus aria-label="关闭设置"><svg><use href="#shut"/></svg></button>
+ </div>
+ <div class="prefTabs" role="tablist" aria-label="设置类别">
+  <button id="generalTab" role="tab" aria-selected="true" aria-controls="generalPanel">显示与跟随</button>
+  <button id="actionsTab" role="tab" aria-selected="false" aria-controls="actionsPanel" tabindex="-1">按键与表情</button>
+  <button id="inputsTab" role="tab" aria-selected="false" aria-controls="inputsPanel" tabindex="-1">输入设备</button>
+  <button id="trainTab" role="tab" aria-selected="false" aria-controls="trainPanel" tabindex="-1">开火车</button>
+ </div>
+ <div id="generalPanel" class="prefBody" role="tabpanel" aria-labelledby="generalTab">
+   <div class="prefCard" role="group" aria-label="人偶大小">
+     <div class="liveCard">
+       <canvas id="samplePet" width="304" height="246" aria-hidden="true"></canvas>
+       <div class="ranges">
+         <label for="prefSize">人偶大小 <output id="currentSize" for="prefSize"></output></label>
+         <input id="prefSize" data-field="size" type="range" min="44" max="240" step="1">
+         <label for="prefOpacity">不透明度 <output id="currentOpacity" for="prefOpacity"></output></label>
+         <input id="prefOpacity" data-field="opacity" type="range" min="20" max="100" step="1">
+       </div>
+     </div>
+     <div id="wardrobe" class="prefLine" hidden>
+       <div><strong id="wearer">人偶配饰</strong><small>点按摘下或戴上</small></div>
+       <div id="accessories" role="group" aria-labelledby="wearer"></div>
+     </div>
+   </div>
+   <div class="prefCard" role="group" aria-label="人偶位置">
+     <div class="devicePlacement" id="petPlacement"></div>
+     <label class="prefLine" id="pawLine"><span><strong>右手指针</strong><small id="pawNote">用角色的右前手指着点击位置</small></span><input type="checkbox" role="switch" data-field="paw" aria-label="右手指针"></label>
+     <label class="prefLine" id="hideArrowLine" hidden><span><strong id="arrowTitle">隐藏系统箭头</strong><small id="arrowNote">离开试玩区后恢复</small></span><input type="checkbox" role="switch" data-field="hideArrow" aria-label="隐藏系统箭头"></label>
+   </div>
+   <div class="prefCard" role="group" aria-label="显示与跟随">
+     <label class="prefLine" for="prefAvoid">
+       <span><strong>遇到文字或菜单</strong><small id="avoidNote">智能避让会移开人偶或暂时淡出</small></span>
+       <select id="prefAvoid" data-field="avoid"><option value="smart">智能避让</option><option value="fade">自动半透明</option><option value="hide">自动隐藏</option><option value="show">保持显示</option></select>
+     </label>
+     <div class="prefLine">
+       <label for="prefIdle"><strong>停止操作后</strong><small>移动鼠标或触发动作即可恢复</small></label>
+       <div class="pair">
+         <select id="prefDelay" data-field="delay" aria-label="等待时间" hidden><option value="5">5 秒</option><option value="10">10 秒</option><option value="15">15 秒</option><option value="30">30 秒</option><option value="60">1 分钟</option></select>
+         <select id="prefIdle" data-field="idle"><option value="sleep">自然入睡</option><option value="fade">淡出</option><option value="hide">隐藏</option></select>
+       </div>
+     </div>
+     <label class="prefLine" for="prefFps">
+       <span><strong>刷新率上限</strong><small>自动跟随屏幕，最高 120 FPS。静止时降低帧率。</small></span>
+       <select id="prefFps" data-field="fps"><option value="0">自动</option></select>
+     </label>
+     <label class="prefLine" id="fullscreenLine"><span><strong>全屏时隐藏</strong><small id="fullscreenNote">退出全屏后自动恢复</small></span><input type="checkbox" role="switch" data-field="fullscreen" aria-label="全屏时隐藏"></label>
+     <label class="prefLine"><span><strong>减少动态效果</strong><small id="reduceNote">减轻跟随时的晃动与翻滚</small></span><input type="checkbox" role="switch" data-field="reduced" aria-label="减少动态效果"></label>
+   </div>
+ </div>
+ <div class="prefBody" id="actionsPanel" role="tabpanel" aria-labelledby="actionsTab" hidden>
+    <div class="bindHead">
+      <canvas id="sampleFace" width="246" height="218" aria-hidden="true"></canvas>
+      <div><strong id="selectedAct">待机</strong><small id="bindHint" role="status">点击键位后按单键或组合键。退格清除，Esc 取消。</small></div>
+      <button id="tryAct" class="text"><svg><use href="#play"/></svg>试看</button>
+    </div>
+    <div class="bindingOptions">
+      <label><input type="checkbox" role="switch" data-field="shortcuts" aria-label="主界面快捷键">主界面快捷键</label>
+      <button id="resetBinding" type="button">还原当前按键</button>
+    </div>
+    <div class="bindCols"><span>动作</span><span>快捷键</span><span>表情</span></div>
+    <div id="bindings"></div>
+ </div>
+ <div class="prefBody" id="inputsPanel" role="tabpanel" aria-labelledby="inputsTab" hidden>
+    <div class="prefCard" role="group" aria-label="键盘互动">
+      <div class="headingLine">键盘互动</div>
+      <div class="devicePlacement" id="keyboardPlacement"></div>
+      <label class="prefLine" id="typingLine"><span><strong>桌面敲键时出现</strong><small id="typingNote">桌面版可在其他应用敲键时唤起人偶</small></span><input type="checkbox" role="switch" data-field="typing" aria-label="桌面敲键时出现"></label>
+      <label class="prefLine" id="keycapsLine" hidden><span><strong>显示实际键位</strong><small id="keycapsNote"></small></span><input type="checkbox" role="switch" data-field="keycaps" aria-label="显示实际键位" aria-describedby="keycapsNote"></label>
+      <div class="keyNotice" id="keyNotice" hidden>
+        <span id="keyWarning"></span>
+        <button id="inputMonitoring" type="button" hidden>打开输入监控设置</button>
+        <button id="hideKeys" type="button">隐藏键位</button>
+      </div>
+    </div>
+    <div class="prefCard" role="group" aria-label="手柄互动">
+      <div class="headingLine">手柄互动</div>
+      <div class="devicePlacement" id="padPlacement"></div>
+      <label class="prefLine" id="detectPadLine"><span><strong>自动识别手柄</strong><small>跟随或固定时，按手柄按键或拨动摇杆即可拿起，闲置 5 秒后恢复。</small></span><input type="checkbox" role="switch" data-field="detectPad" aria-label="自动识别手柄"></label>
+      <label class="prefLine" id="autoPadLine"><span><strong>自动收放手柄</strong><small>手动预览手柄时，闲置 5 秒后也收起手柄。</small></span><input type="checkbox" role="switch" data-field="autoPad" aria-label="自动收放手柄"></label>
+    </div>
+    <div class="prefCard" role="group" aria-label="鼠标点击">
+      <div class="headingLine">鼠标点击</div>
+      <div id="mouseFields" class="mouseFields"></div>
+      <p class="minor">按住左键拖动时双手抓握，滚动滚轮时翻滚。</p>
+    </div>
+    <div class="inputNote" id="hostNote"></div>
+ </div>
+ <div class="prefBody" id="trainPanel" role="tabpanel" aria-labelledby="trainTab" hidden>
+    <label class="prefLine" id="trainLine"><span><strong>开火车</strong><small id="trainNote">沿鼠标走过的路线排队，首位带队</small></span><input type="checkbox" role="switch" id="trainEnabled" aria-label="开启列车跟随"></label>
+    <label class="prefLine" for="linkPaws"><span><strong>搭脚跟随</strong><small>后排用手搭住前一位的脚。急转或做动作时会短暂松手。</small></span><input type="checkbox" role="switch" id="linkPaws" data-field="linkPaws"></label>
+    <div class="trainSpacing">
+      <label for="spacing">角色间距 <output id="gapValue" for="spacing"></output></label>
+      <input id="spacing" type="range" data-field="spacing" min="80" max="160" step="1">
+    </div>
+    <div class="trainHead"><strong id="trainCount">当前队伍</strong><small>左右移动调顺序，点头像移出</small></div>
+    <div id="passengers" aria-label="当前队伍"></div>
+    <div class="trainHead"><strong>添加角色</strong><small id="joinHint" role="status">按选中顺序加入</small></div>
+    <div id="station" aria-label="可加入的角色"></div>
+ </div>
+ <div class="prefFooter">
+   <button id="restore"><svg><use href="#resetIcon"/></svg>恢复本页默认</button>
+   <button id="done">完成</button>
+ </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="dialogTop">
+    <h2 id="guideTitle">动作与手势</h2>
+    <button id="editBindings" type="button" aria-haspopup="dialog" aria-controls="preferences">修改按键</button>
+    <button class="round" id="close" aria-label="关闭说明" autofocus><svg><use href="#shut"/></svg></button>
+  </div>
+  <p id="guideText">点击动作可循环预览。关闭说明后，按键试玩一次，或在「动作拆解」中切换动作。</p>
+  <div id="guideActions"></div>
+  <p class="keys"><kbd>空格</kbd> 试玩时欢呼，拆解时播放或暂停　<kbd>←</kbd> <kbd>→</kbd> 逐帧查看</p>
+</dialog>
+<noscript>需要启用 JavaScript 才能让人偶跟随鼠标。</noscript>
+<script src="character.js"></script>
+<script src="assets/motion.js"></script>
+<script src="assets/settings.js"></script>
+<script src="assets/gamepad.js"></script>
+<script src="assets/keyboard.js"></script>
+<script src="assets/follower.js"></script>
+<script src="assets/companions.js"></script>
+<script src="assets/plush.js"></script>
+<script src="assets/paint.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/controls.js"></script>
+<script src="assets/play.js"></script>
+</body></html>

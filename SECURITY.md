@@ -1,0 +1,15 @@
+# 安全与隐私 / Security and privacy
+
+## 简体中文
+
+- **范围与威胁模型**：桌面程序为本机用户提供指针与可选输入反馈；不防护已控制本机的恶意软件、被篡改的程序文件或旁观者。只运行可信来源的发行包，并在解压或运行前核对发布页提供的整包 SHA-256。
+- **网络与输入**：桌面界面使用本地资源；试玩页的 CSP 以 `connect-src 'none'` 禁止脚本网络连接，并只允许同源脚本等资源。网页通过 GitHub Pages 托管时，浏览器仍需从托管站点加载同源资源，托管平台会按其隐私政策记录标准访问日志（如 IP）。实际键位显示默认关闭；开启后仅在内存中采样当前物理键位（67 摇摆也仅维护极短时内存步进计数），不保存输入文字或按键历史到磁盘，也不上传按键。功能开关等偏好会保存在本机。网页版试玩仅在当前页面聚焦时映射本页按键。
+- **自动抑制与限制**：自动抑制针对跨应用桌面覆盖层，尽力而为：主界面在前台、本程序菜单打开、暂停或人偶不可见时，键帽反馈会停止或清空；开启全屏隐藏后，检测到全屏时也会抑制。macOS 检测到系统安全输入时停止键盘采样。各系统可提供的前台、菜单和全屏信号不同（例如 Linux 菜单状态存在超时回退），检测并非万能；Windows 和 Linux 不保证识别密码框。输入敏感信息、直播或共享屏幕前，请从菜单栏或托盘选择「关闭实际键位显示」，或暂停跟随。
+- **报告**：在仓库启用私密漏洞报告（Private Vulnerability Reporting）后，请优先通过 **Security → Advisories → Report a vulnerability** 私下报告安全或隐私问题，附版本、系统、复现步骤和影响；不要附密码、实际输入或私人截图。若当前未启用私密报告，可提交不含漏洞细节和敏感信息的 Issue，请求安全联系渠道。
+
+## English
+
+- **Scope and threat model:** The desktop app provides pointer and optional input feedback for the local user. It cannot protect against malware controlling the computer, modified app files or onlookers. Run releases only from a trusted source and verify the archive SHA-256 against the release page before extracting or running.
+- **Network and input:** Desktop views load local resources. The preview page's CSP blocks script connections with `connect-src 'none'` and permits resources such as scripts only from the same origin. When hosted on GitHub Pages, the browser loads same-origin files from the host and the hosting platform records standard access metadata such as visitor IPs under its privacy policy. Actual key display is off by default. When enabled, the app samples current physical key states in memory (and the 67 gesture keeps only a brief in-memory step counter); it does not write typed text or keystroke history to disk or upload keys. Feature preferences are saved locally. The web preview maps keys only while the page itself is focused.
+- **Suppression and limits:** Automatic suppression applies on a best-effort basis to the cross-app desktop overlay. Keycap feedback stops or clears while the main window is active, the app's menu is open, the app is paused or the companion is hidden; enabling fullscreen hiding also suppresses it when fullscreen is detected. On macOS, system Secure Event Input stops keyboard sampling. Foreground, menu and fullscreen signals vary by platform (for example, Linux menu checks use a timeout fallback) and detection is not foolproof; Windows and Linux do not guarantee detection of password fields. Before entering sensitive information, streaming or sharing your screen, select **Turn off actual keys** in the menu bar or tray, or pause following.
+- **Reporting:** When Private Vulnerability Reporting is enabled on the repository, prefer **Security → Advisories → Report a vulnerability** for private security or privacy reports. Include the version, OS, reproduction steps and impact; omit passwords, actual input and private screenshots. If private reporting is unavailable, open an Issue without vulnerability details or sensitive information and request a private contact channel.

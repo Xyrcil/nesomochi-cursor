@@ -1,0 +1,15 @@
+# Local art studies and comparison footage include private references.
+/art/
+/motion.html
+/assets/replay.*
+/scripts/capture.js
+/scripts/capture.swift
+/scripts/compose.swift
+/scripts/replay-data.mjs
+/build/
+.DS_Store
+node_modules/
+*.log
+*.tmp
+.env
+.env.*

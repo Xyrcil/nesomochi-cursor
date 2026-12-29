@@ -1,0 +1,25 @@
+name: 问题反馈 / Bug
+description: 报告显示、输入、语言或安装问题。Report a visual, input, translation or install issue.
+title: "[Bug] "
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: 版本与环境 / Version and environment
+      description: 应用版本、系统、桌面或浏览器、输入设备。Include app version, OS, desktop or browser and input device.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何重现 / Steps to reproduce
+      description: 从选中的角色、模式和设置开始。Start with the selected companion, mode and settings.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 期望与实际效果 / Expected and observed behavior
+      description: 如需附图或日志，请先去掉账号、路径和输入内容。Remove account names, file paths and typed text from any screenshots or logs.
+    validations:
+      required: true

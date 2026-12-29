@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(dirname "$(readlink -f -- "$0")")
+locale=${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}
+say() {
+    case "$locale" in [Zz][Hh]*) echo "$1" ;; *) echo "$2" ;; esac
+}
+# The launcher still needs to explain missing libraries if the host cannot run.
+if [[ ${1:-} == --doctor || ( ${1:-} == --hyprland && ${2:-} != --self-test ) ]]; then
+    if preferred=$("$here/fuwa-host" --language 2>/dev/null); then locale=$preferred; fi
+fi
+if [[ ${1:-} == --hyprland ]]; then
+    shift
+    export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+    if [[ ! -O "$XDG_RUNTIME_DIR" || ! -d "$XDG_RUNTIME_DIR" ]]; then
+        say "当前用户没有运行中的桌面会话。" "No running desktop session for this user." >&2
+        exit 1
+    fi
+    if [[ -z ${HYPRLAND_INSTANCE_SIGNATURE:-} || -z ${WAYLAND_DISPLAY:-} ]]; then
+        command -v hyprctl >/dev/null && command -v python3 >/dev/null || {
+            say "从 SSH 定位 Hyprland 会话需要 hyprctl 与 Python 3。" \
+                "Finding a Hyprland session over SSH requires hyprctl and Python 3." >&2
+            exit 1
+        }
+        instance=$(hyprctl -j instances | python3 -c '
+import json, os, sys
+root = os.environ["XDG_RUNTIME_DIR"]
+active = []
+for row in json.load(sys.stdin):
+    sock, name = row.get("wl_socket"), row.get("instance")
+    if not sock or not name or "/" in sock or "/" in name:
+        continue
+    if os.path.exists(os.path.join(root, sock)) and os.path.exists(os.path.join(root,"hypr",name,".socket.sock")):
+        active.append((name, sock))
+if len(active) != 1:
+    sys.exit(sys.argv[1])
+print(*active[0])
+' "$(say "无法唯一确定 Hyprland 会话。请在目标图形桌面的终端直接启动。" \
+         "Could not identify a single Hyprland session. Start from the target desktop terminal.")")
+        read -r HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY <<< "$instance"
+        export HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY
+    fi
+    export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland GDK_BACKEND=wayland
+    if [[ -S "$XDG_RUNTIME_DIR/bus" ]]; then
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+    fi
+fi
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -n ${WAYLAND_DISPLAY:-} ]];then
+    export GDK_BACKEND=wayland
+fi
+case ${1:-} in
+    --doctor)
+        printf 'NesoMochi Cursor 1.0.0 beta · %s\n' "$(uname -m)"
+        if ! missing=$(LC_ALL=C ldd "$here/fuwa-host" 2>&1);then
+            say "无法检查程序依赖。" "Could not check the application libraries." >&2
+            echo "$missing" >&2;exit 1
+        fi
+        if grep -Eq 'not found|error while loading' <<< "$missing";then
+            say "缺少动态库，请按 README.txt 检查依赖。" "Missing libraries. Check README.txt." >&2
+            grep -E 'not found|error while loading' <<< "$missing" >&2
+            exit 1
+        fi
+        say "动态库可用" "Shared libraries are available."
+        if [[ -n ${WAYLAND_DISPLAY:-} ]];then
+            if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -S "${XDG_RUNTIME_DIR:-}/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock" ]];then
+                say "Hyprland · 原生 Wayland" "Hyprland · native Wayland"
+            else
+                say "此 Wayland 会话没有可用的 Hyprland 位置接口。" \
+                    "This Wayland session has no Hyprland pointer interface." >&2;exit 1
+            fi
+        elif [[ -n ${DISPLAY:-} ]];then
+            say "X11 · 桌面需要启用合成器" "X11 · desktop compositing is required"
+        else
+            say "没有图形会话。SSH 下可用 fuwa-cursor --hyprland --doctor。" \
+                "No graphical session. Over SSH, try fuwa-cursor --hyprland --doctor." >&2;exit 1
+        fi
+        say "用 --self-test 检查主界面和三维绘制。启动后用 --status 检查鼠标按键和滚轮。" \
+            "Use --self-test to check the main window and 3D rendering. After startup, check mouse input with --status."
+        exit 0
+        ;;
+esac
+exec "$here/fuwa-host" "$@"
