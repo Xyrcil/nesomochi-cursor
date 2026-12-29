@@ -1,5 +1,5 @@
 NesoMochi Cursor · Linux x64 · 1.0.0 beta
-nesomochi-cursor_1.0.0~beta1_amd64.deb  /  NesoMochiCursor-1.0.0-beta-Linux-x64.tar.gz
+nesomochi-cursor_1.0.0-beta.1_amd64.deb  /  NesoMochiCursor-1.0.0-beta-Linux-x64.tar.gz
 
 简体中文　·　English guide below
 
@@ -7,7 +7,7 @@ nesomochi-cursor_1.0.0~beta1_amd64.deb  /  NesoMochiCursor-1.0.0-beta-Linux-x64.
 
 下载后请先核对发布页 SHA256SUMS.txt 中的整包 SHA-256。Debian / Ubuntu / Linux Mint 推荐直接安装 .deb（自动处理运行依赖）：
 
-    sudo apt install ./nesomochi-cursor_1.0.0~beta1_amd64.deb
+    sudo apt install ./nesomochi-cursor_1.0.0-beta.1_amd64.deb
     fuwa-cursor --doctor
     fuwa-cursor
 
@@ -74,7 +74,7 @@ See CREDITS.md, LICENSE and LICENSE-ASSETS.md at the top of the package for char
 
 Verify the archive SHA-256 against SHA256SUMS.txt on the release page first. On Debian, Ubuntu and Linux Mint, the .deb package installs runtime dependencies automatically:
 
-    sudo apt install ./nesomochi-cursor_1.0.0~beta1_amd64.deb
+    sudo apt install ./nesomochi-cursor_1.0.0-beta.1_amd64.deb
     fuwa-cursor --doctor
     fuwa-cursor
 

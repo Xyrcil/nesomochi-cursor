@@ -45,7 +45,15 @@ if [[ -n "$archive" ]];then
     outputs+=("../build/$archive.tar.gz")
     if (( deb )); then
         command -v dpkg-deb >/dev/null 2>&1 || { echo 'dpkg-deb is required for --deb' >&2; exit 1; }
-        deb_arch=$(dpkg --print-architecture 2>/dev/null || case "$(uname -m)" in x86_64) echo amd64 ;; aarch64) echo arm64 ;; *) uname -m ;; esac)
+        if command -v dpkg >/dev/null 2>&1; then
+            deb_arch=$(dpkg --print-architecture)
+        else
+            case "$(uname -m)" in
+                x86_64) deb_arch=amd64 ;;
+                aarch64) deb_arch=arm64 ;;
+                *) deb_arch=$(uname -m) ;;
+            esac
+        fi
         pkg_root="$work/deb"
         mkdir -p "$pkg_root/DEBIAN" "$pkg_root/usr/lib/fuwa-cursor/assets" \
             "$pkg_root/usr/bin" "$pkg_root/usr/share/applications" "$pkg_root/usr/share/doc/nesomochi-cursor"
@@ -97,7 +105,7 @@ Description: Plush 3D desktop cursor companion for X11 and Hyprland
  Pure WebGL 2 procedural 3D plush companion that follows your pointer,
  forms trains, and reacts to keyboard and gamepad input.
 CONTROL
-        deb_out="../build/nesomochi-cursor_1.0.0~beta1_${deb_arch}.deb"
+        deb_out="../build/nesomochi-cursor_1.0.0-beta.1_${deb_arch}.deb"
         dpkg-deb --build --root-owner-group "$pkg_root" "$work/pkg.deb" >/dev/null
         mv -T -- "$work/pkg.deb" "$deb_out"
         outputs+=("$deb_out")
